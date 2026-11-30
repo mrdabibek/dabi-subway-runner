@@ -180,6 +180,8 @@ def main_watchdog() -> None:
 
     while True:
         try:
+            NO_WINDOW = subprocess.CREATE_NO_WINDOW if sys.platform == "win32" else 0
+
             # 1. Check Uvicorn (local)
             if not is_uvicorn_alive():
                 log.info("⚡ Uvicorn ishga tushirilmoqda (127.0.0.1:8000)...")
@@ -191,6 +193,7 @@ def main_watchdog() -> None:
                     cwd=str(BASE_DIR),
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
+                    creationflags=NO_WINDOW,
                 )
                 active_children.append(uvicorn_proc)
                 time.sleep(3)
@@ -219,6 +222,7 @@ def main_watchdog() -> None:
                     stderr=subprocess.STDOUT,
                     text=True,
                     bufsize=1,
+                    creationflags=NO_WINDOW,
                 )
                 active_children.append(cloudflared_proc)
                 t = threading.Thread(target=read_cf_output, args=(cloudflared_proc,), daemon=True)
@@ -237,6 +241,7 @@ def main_watchdog() -> None:
                     cwd=str(BASE_DIR),
                     stdout=subprocess.DEVNULL,
                     stderr=subprocess.DEVNULL,
+                    creationflags=NO_WINDOW,
                 )
                 active_children.append(bot_proc)
 
